@@ -10,5 +10,12 @@ body{margin:0 auto;max-width:36rem;padding:calc(16px + env(safe-area-inset-top))
 h1{font-size:1.3rem;color:var(--a);border-bottom:4px double var(--a)}
 button{display:block;width:100%;margin:8px 0;padding:12px;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px}
 .sel{border:3px solid var(--a)}.ok{background:#1f7a4a;color:#fff}.ng{background:#a8382f;color:#fff}
+.q{font-size:1.15rem;font-weight:700}.big{font-size:1.6rem;text-align:center}
+.think{text-align:center;border:2px dashed var(--a);padding:28px 12px}[hidden]{display:none}
+.stamp{position:fixed;inset:0;display:grid;place-items:center;font-size:12rem;pointer-events:none;animation:pop .9s forwards}
+.good{color:#d0342c}.bad{color:#3568b8}@keyframes pop{0%{transform:scale(2);opacity:0}25%,70%{transform:scale(1);opacity:.9}100%{opacity:0}}
+.shake{animation:sh .45s}@keyframes sh{25%,75%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+.cf{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.stamp,.shake{animation:none}.cf{display:none}}
 </style><h1>看護国試ドリル<br>社会保障・保健統計</h1><main id="m"></main>
 <script src="q.js"></script><script src="app.js"></script></html>
