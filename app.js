@@ -8,8 +8,8 @@ function beep(ok,lv){if(!snd)return;try{ac=ac||new AudioContext();(ok?[[660,880,
 function stamp(t,c){const d=document.createElement('div');d.className='stamp '+c;d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),900)}
 function confetti(n){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},80%,55%);animation-delay:${Math.random()*.4}s`;document.body.append(d);setTimeout(()=>d.remove(),2200)}}
 function home(){m.textContent='';
- el('p',`習得 ${Q.filter(q=>rec[q[0]]>=2).length} / ${Q.length} 問（2回続けて正解で習得）`);
- for(const u of ['健康の指標','社会保障'])el('button',u,()=>run(mix(Q.filter(q=>q[1]===u))));
+ el('p',`習得 ${Q.filter(q=>rec[q[0]]>=2).length} / ${Q.length} 問（2回続けて一発正解で習得）`);
+ for(const u of ['健康の指標','社会保障','事例'])el('button',u,()=>run(mix(Q.filter(q=>q[1]===u))));
  el('button','模擬テスト（10問）',()=>run(mix(Q).slice(0,10),true));
  const w=Q.filter(q=>rec[q[0]]===0);
  if(w.length)el('button',`まちがいの復習（${w.length}問）`,()=>run(mix(w)));
@@ -37,7 +37,7 @@ function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0
  if(ans.length>1){go=el('button','2つ選んで答え合わせ',judge);go.disabled=true;box.append(go)}
  const quit=el('button','中断して戻る',home);
  function judge(){const ok=pick.size===ans.length&&ans.every(a=>pick.has(a));
-  if(!tries){rec[id]=ok?(rec[id]||0)+1:0;save()}
+  if(!tries&&!test){rec[id]=ok?(rec[id]||0)+1:0;save()}
   const lv=ok&&!tries?(streak+1>=5?2:streak+1>=3?1:0):0;beep(ok,lv);stamp(ok?'○':'×',ok?'good':'bad');
   const lostStk=streak>=3&&!tries;
   const MSG=['😣 残念…','💪 次はいける！','🔥 もっと頑張れ！','🌱 ここから伸びる！'];
