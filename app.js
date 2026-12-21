@@ -4,7 +4,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(rec))}catch(e){}};
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(t,s,f){const e=document.createElement(t);e.textContent=s;if(f)e.onclick=f;m.append(e);return e}
 let snd=rec.snd!==false,ac;
-function beep(ok){if(!snd)return;try{ac=ac||new AudioContext();(ok?[660,880,1320]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function beep(ok,lv){if(!snd)return;try{ac=ac||new AudioContext();(ok?[[660,880,1320],[660,880,1320,1760],[523,659,784,1047,1319,1568]][Math.min(lv||0,2)]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function stamp(t,c){const d=document.createElement('div');d.className='stamp '+c;d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),900)}
 function confetti(n){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},80%,55%);animation-delay:${Math.random()*.4}s`;document.body.append(d);setTimeout(()=>d.remove(),2200)}}
 function home(){m.textContent='';
@@ -17,11 +17,12 @@ function home(){m.textContent='';
  if(h.length)el('button',`あと1回で習得（${h.length}問）`,()=>run(mix(h)));
  el('small','統計は令和7年人口動態統計（確定数）。制度は2026年12月時点。');
  const b=el('button',`効果音：${snd?'あり':'なし'}`,()=>{snd=!snd;rec.snd=snd;save();home()});
+ el('button',`派手な演出（紙ふぶき・くす玉・はげまし）：${FX.on()?'あり':'なし'}`,()=>{FX.toggle();home();if(FX.on())FX.pop('🎉 演出オン！')});
 }
 function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0,0);
  if(i>=list.length){el('p',`${list.length}問中 ${score}問正解`).className='big';
   el('p',score===list.length?'全問正解！お見事です。':score>=list.length*.7?'よくできました。まちがいをつぶしましょう。':'解説を思い出して、もう一度挑戦しましょう。');
-  if(score===list.length)confetti(90);
+  if(score===list.length){FX.big('🎊 全問正解！おめでとう！');beep(true,2)}else if(score>=list.length*.7)FX.pop('👏 よくできました！',3);else FX.oops('🌱 まだまだ伸びる！もう一度！',false);
   if(miss.length)el('button',`まちがえた${miss.length}問だけやり直す`,()=>run(mix(miss)));
   el('button','同じ範囲をもう一度（順番を入れかえ）',()=>run(mix(list),test));
   el('button','はじめに戻る',home);return}
@@ -37,16 +38,21 @@ function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0
  const quit=el('button','中断して戻る',home);
  function judge(){const ok=pick.size===ans.length&&ans.every(a=>pick.has(a));
   if(!tries){rec[id]=ok?(rec[id]||0)+1:0;save()}
-  beep(ok);stamp(ok?'○':'×',ok?'good':'bad');
+  const lv=ok&&!tries?(streak+1>=5?2:streak+1>=3?1:0):0;beep(ok,lv);stamp(ok?'○':'×',ok?'good':'bad');
+  const lostStk=streak>=3&&!tries;
+  const MSG=['😣 残念…','💪 次はいける！','🔥 もっと頑張れ！','🌱 ここから伸びる！'];
+  if(ok){if(!tries)FX.praise(streak+1);else FX.pop('👍 2回目で正解！やればできる！',2)}
+  else FX.oops(lostStk?'😢 '+streak+'連続でストップ… 次はいける！':MSG[(Math.random()*4)|0],lostStk);
   if(!ok&&!tries&&!test){tries=1;const n=ans.filter(x=>pick.has(x)).length;
    box.classList.add('shake');setTimeout(()=>box.classList.remove('shake'),500);
    btn.forEach((b,k)=>{b.classList.remove('sel');if(pick.has(k)){if(ans.length<2){b.disabled=true;b.classList.add('ng')}}});
    pick.clear();if(go)go.disabled=true;
    again=el('p',ans.length>1?`惜しい！選んだ2つのうち正しいのは${n}つです。もう一度選んでください。`:'惜しい！もう一度だけ挑戦できます。');box.prepend(again);return}
-  const first=ok&&!tries;if(first&&(streak+1)%5===0)confetti(50);
+  const first=ok&&!tries;
   go&&go.remove();again&&again.remove();quit.remove();
   btn.forEach((b,k)=>{b.disabled=true;b.classList.remove('sel','ng');if(ans.includes(k)){b.classList.add('ok');b.textContent='○ '+b.textContent}else if(pick.has(k)){b.classList.add('ng');b.textContent='× '+b.textContent}});
   el('p',(first?'正解！ ':ok?'2回目で正解。 ':'不正解。 ')+ex);
+  if(!ok)el('p','💡 この問題は「まちがいの復習」に入ります。解説を読んだ今なら、次はきっといける！').className='hint';
   el('button','次へ',()=>run(list,test,i+1,score+first,first?miss:[...miss,list[i]],first?streak+1:0));el('button','中断して戻る',home)}
 }
 home();
