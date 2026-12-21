@@ -9,7 +9,7 @@ function stamp(t,c){const d=document.createElement('div');d.className='stamp '+c
 function confetti(n){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},80%,55%);animation-delay:${Math.random()*.4}s`;document.body.append(d);setTimeout(()=>d.remove(),2200)}}
 function home(){m.textContent='';
  el('p',`習得 ${Q.filter(q=>rec[q[0]]>=2).length} / ${Q.length} 問（2回続けて一発正解で習得）`);
- for(const u of ['健康の指標','社会保障','事例'])el('button',u,()=>run(mix(Q.filter(q=>q[1]===u))));
+ for(const u of ['健康の指標','社会保障','事例','組み合わせ'])el('button',u,()=>run(mix(Q.filter(q=>q[1]===u))));
  el('button','模擬テスト（10問）',()=>run(mix(Q).slice(0,10),true));
  const w=Q.filter(q=>rec[q[0]]===0);
  if(w.length)el('button',`まちがいの復習（${w.length}問）`,()=>run(mix(w)));
@@ -26,7 +26,7 @@ function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0
   if(miss.length)el('button',`まちがえた${miss.length}問だけやり直す`,()=>run(mix(miss)));
   el('button','同じ範囲をもう一度（順番を入れかえ）',()=>run(mix(list),test));
   el('button','はじめに戻る',home);return}
- const [id,u,text,ch,ans,ex]=list[i],pick=new Set(),btn=[];let tries=0,go,again;
+ const [id,u,text,ch,ans,ex,nt]=list[i],pick=new Set(),btn=[];let tries=0,go,again;
  el('p',`${u}　${i+1} / ${list.length}`+(streak>1?`　${streak}問連続正解中`:''));el('p',text).className='q';
  const think=el('button','まず自分で答えを考えよう（タップで選択肢を表示）',()=>{think.remove();box.hidden=false});think.className='think';
  const box=el('div','');box.hidden=true;
@@ -51,6 +51,7 @@ function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0
   const first=ok&&!tries;
   go&&go.remove();again&&again.remove();quit.remove();
   btn.forEach((b,k)=>{b.disabled=true;b.classList.remove('sel','ng');if(ans.includes(k)){b.classList.add('ok');b.textContent='○ '+b.textContent}else if(pick.has(k)){b.classList.add('ng');b.textContent='× '+b.textContent}});
+  if(nt)btn.forEach((b,k)=>{const s=document.createElement('small');s.className='nt';s.textContent=nt[k];b.append(s)});
   el('p',(first?'正解！ ':ok?'2回目で正解。 ':'不正解。 ')+ex);
   if(!ok)el('p','💡 この問題は「まちがいの復習」に入ります。解説を読んだ今なら、次はきっといける！').className='hint';
   el('button','次へ',()=>run(list,test,i+1,score+first,first?miss:[...miss,list[i]],first?streak+1:0));el('button','中断して戻る',home)}
