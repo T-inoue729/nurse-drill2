@@ -3,14 +3,17 @@ let rec={};try{rec=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(rec))}catch(e){}};
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(t,s,f){const e=document.createElement(t);e.textContent=s;if(f)e.onclick=f;m.append(e);return e}
-let snd=rec.snd!==false,ac;
+let snd=rec.snd!==false,ac,deadline=0,tmr,timeUp=false;
+const DAY=864e5,STEP=[1,3,7,14,30],due=()=>Q.filter(q=>rec[q[0]]>0&&rec.dt&&rec.dt[q[0]]<=Date.now());
+const acc=u=>{let c=0,n=0;Q.filter(q=>q[1]===u).forEach(q=>{const s=rec.st&&rec.st[q[0]];if(s){c+=s[0];n+=s[1]}});return n?`正答率 ${Math.round(c/n*100)}%（${n}回答）`:'未学習'};
 function beep(ok,lv){if(!snd)return;try{ac=ac||new AudioContext();(ok?[[660,880,1320],[660,880,1320,1760],[523,659,784,1047,1319,1568]][Math.min(lv||0,2)]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function stamp(t,c){const d=document.createElement('div');d.className='stamp '+c;d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),900)}
 function confetti(n){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},80%,55%);animation-delay:${Math.random()*.4}s`;document.body.append(d);setTimeout(()=>d.remove(),2200)}}
-function home(){m.textContent='';
+function home(){clearInterval(tmr);deadline=0;m.textContent='';
  el('p',`習得 ${Q.filter(q=>rec[q[0]]>=2).length} / ${Q.length} 問（2回続けて一発正解で習得）`);
- for(const u of ['健康の指標','社会保障','事例','組み合わせ'])el('button',u,()=>run(mix(Q.filter(q=>q[1]===u))));
- el('button','模擬テスト（10問）',()=>run(mix(Q).slice(0,10),true));
+ const d=due();if(d.length)el('button',`今日の復習（期限が来た問題 ${d.length}問）`,()=>run(mix(d)));
+ for(const u of ['健康の指標','社会保障','事例','組み合わせ','法律・給付'])el('button',`${u}　${acc(u)}`,()=>run(mix(Q.filter(q=>q[1]===u))));
+ el('button','模擬テスト（10問・10分）',()=>{deadline=Date.now()+6e5;timeUp=false;run(mix(Q).slice(0,10),true)});
  const w=Q.filter(q=>rec[q[0]]===0);
  if(w.length)el('button',`まちがいの復習（${w.length}問）`,()=>run(mix(w)));
  const h=Q.filter(q=>rec[q[0]]===1);
@@ -19,12 +22,13 @@ function home(){m.textContent='';
  const b=el('button',`効果音：${snd?'あり':'なし'}`,()=>{snd=!snd;rec.snd=snd;save();home()});
  el('button',`派手な演出（紙ふぶき・くす玉・はげまし）：${FX.on()?'あり':'なし'}`,()=>{FX.toggle();home();if(FX.on())FX.pop('🎉 演出オン！')});
 }
-function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0,0);
- if(i>=list.length){el('p',`${list.length}問中 ${score}問正解`).className='big';
+function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0,0);clearInterval(tmr);
+ if(i<list.length&&test&&deadline){const tm=el('p','');tm.className='tm';const tick=()=>{const l=deadline-Date.now();if(l<=0){clearInterval(tmr);deadline=0;timeUp=true;run(list,test,list.length,score,[...miss,...list.slice(i)],0);return}tm.textContent=`残り ${Math.floor(l/6e4)}:${String(Math.floor(l/1e3)%60).padStart(2,'0')}`};tick();tmr=setInterval(tick,500)}
+  if(i>=list.length){deadline=0;if(timeUp){el('p','⏰ 時間切れ。解答した分で採点しました。');timeUp=false}el('p',`${list.length}問中 ${score}問正解`).className='big';
   el('p',score===list.length?'全問正解！お見事です。':score>=list.length*.7?'よくできました。まちがいをつぶしましょう。':'解説を思い出して、もう一度挑戦しましょう。');
   if(score===list.length){FX.big('🎊 全問正解！おめでとう！');beep(true,2)}else if(score>=list.length*.7)FX.pop('👏 よくできました！',3);else FX.oops('🌱 まだまだ伸びる！もう一度！',false);
   if(miss.length)el('button',`まちがえた${miss.length}問だけやり直す`,()=>run(mix(miss)));
-  el('button','同じ範囲をもう一度（順番を入れかえ）',()=>run(mix(list),test));
+  el('button','同じ範囲をもう一度（順番を入れかえ）',()=>{if(test){deadline=Date.now()+6e5}run(mix(list),test)});
   el('button','はじめに戻る',home);return}
  const [id,u,text,ch,ans,ex,nt]=list[i],pick=new Set(),btn=[];let tries=0,go,again;
  el('p',`${u}　${i+1} / ${list.length}`+(streak>1?`　${streak}問連続正解中`:''));el('p',text).className='q';
@@ -37,7 +41,8 @@ function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0
  if(ans.length>1){go=el('button','2つ選んで答え合わせ',judge);go.disabled=true;box.append(go)}
  const quit=el('button','中断して戻る',home);
  function judge(){const ok=pick.size===ans.length&&ans.every(a=>pick.has(a));
-  if(!tries&&!test){rec[id]=ok?(rec[id]||0)+1:0;save()}
+  if(!tries){const s=(rec.st=rec.st||{})[id]=rec.st[id]||[0,0];s[1]++;if(ok)s[0]++;
+   if(!test){rec[id]=ok?(rec[id]||0)+1:0;(rec.dt=rec.dt||{})[id]=ok?Date.now()+STEP[Math.min(rec[id]-1,4)]*DAY:Date.now()}save()}
   const lv=ok&&!tries?(streak+1>=5?2:streak+1>=3?1:0):0;beep(ok,lv);stamp(ok?'○':'×',ok?'good':'bad');
   const lostStk=streak>=3&&!tries;
   const MSG=['😣 残念…','💪 次はいける！','🔥 もっと頑張れ！','🌱 ここから伸びる！'];
@@ -53,7 +58,7 @@ function run(list,test,i=0,score=0,miss=[],streak=0){m.textContent='';scrollTo(0
   btn.forEach((b,k)=>{b.disabled=true;b.classList.remove('sel','ng');if(ans.includes(k)){b.classList.add('ok');b.textContent='○ '+b.textContent}else if(pick.has(k)){b.classList.add('ng');b.textContent='× '+b.textContent}});
   if(nt)btn.forEach((b,k)=>{const s=document.createElement('small');s.className='nt';s.textContent=nt[k];b.append(s)});
   el('p',(first?'正解！ ':ok?'2回目で正解。 ':'不正解。 ')+ex);
-  if(!ok)el('p','💡 この問題は「まちがいの復習」に入ります。解説を読んだ今なら、次はきっといける！').className='hint';
+  if(!ok&&!test)el('p','💡 この問題は「まちがいの復習」に入ります。解説を読んだ今なら、次はきっといける！').className='hint';
   el('button','次へ',()=>run(list,test,i+1,score+first,first?miss:[...miss,list[i]],first?streak+1:0));el('button','中断して戻る',home)}
 }
 home();
