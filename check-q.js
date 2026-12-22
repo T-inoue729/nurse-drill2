@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');const [qf,af]=process.argv.slice(2);
 const src=fs.readFileSync(qf||'q.js','utf8');const ctx={};vm.createContext(ctx);vm.runInContext(src+';this.Q=Q;this.VER=typeof VER!=="undefined"?VER:null;this.ASOF=typeof ASOF!=="undefined"?ASOF:null',ctx);
 const Q=ctx.Q,err=[],ids=new Set(),pos={},units={};
-Q.forEach(q=>{const[id,u,t,c,a,e,n]=q;if(ids.has(id))err.push('id重複 '+id);ids.add(id);units[u]=(units[u]||0)+1;
+Q.forEach(q=>{const[id,u,t,c,a,e,n,bs]=q;if(bs!==undefined&&bs!=='stat'&&bs!=='seido')err.push(id+' 基準の値が不正');if(ids.has(id))err.push('id重複 '+id);ids.add(id);units[u]=(units[u]||0)+1;
  if(c.length!==4||new Set(c).size!==4)err.push(id+' 選択肢が4つの異なる文ではない');
  if(!a.length||a.some(x=>!(x>=0&&x<c.length)))err.push(id+' 正解位置が範囲外');
  if(/2つ選べ/.test(t)&&a.length!==2)err.push(id+' 「2つ選べ」と正解数が不一致');
