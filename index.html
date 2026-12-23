@@ -1,24 +1,16 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>看護国試ドリル 社会保障・保健統計</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#14586b"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1d22">
-<style>
-:root{--bg:#f2f7f7;--fg:#12303a;--card:#fff;--a:#14586b;--line:#6f979e;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1d22;--fg:#e4f0f1;--card:#18292f;--a:#7cc9d6;--line:#6a8d95}}
-body{margin:0 auto;max-width:36rem;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,sans-serif}
-h1{font-size:1.3rem;color:var(--a);border-bottom:4px double var(--a)}
-button{display:block;width:100%;margin:8px 0;padding:12px;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px}
-.sel{border:3px solid var(--a)}.ok{background:#1f7a4a;color:#fff}.ng{background:#a8382f;color:#fff}
-.q{font-size:1.15rem;font-weight:700;white-space:pre-line}.sr{position:absolute;left:-9999px}.big{font-size:1.6rem;text-align:center}
-.think{text-align:center;border:2px dashed var(--a);padding:28px 12px}[hidden]{display:none}
-.stamp{position:fixed;inset:0;display:grid;place-items:center;font-size:12rem;pointer-events:none;animation:pop .9s forwards}
-.good{color:#d0342c}.bad{color:#3568b8}@keyframes pop{0%{transform:scale(2);opacity:0}25%,70%{transform:scale(1);opacity:.9}100%{opacity:0}}
-.shake{animation:sh .45s}@keyframes sh{25%,75%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
-.cf{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
-.hint{background:#fff7e6;color:#5a4300;border-radius:8px;padding:8px 12px;font-size:.95rem}@media(prefers-color-scheme:dark){.hint{background:#3a3220;color:#f3e3b0}}
-@media(prefers-reduced-motion:reduce){.stamp,.shake{animation:none}.cf{display:none}}
-.nt{display:block;font-size:.82rem;opacity:.9;margin-top:4px}
-button.go:disabled{opacity:.45}.tm{font-weight:700;color:var(--a);text-align:right}
-</style></head><body><h1>看護国試ドリル<br>社会保障・保健統計</h1><main id="m"></main><div id="live" class="sr" aria-live="polite"></div>
-<script src="fx.js"></script><script src="q.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a6a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="看護計算ドリル">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>看護師国家試験 計算ドリル</title>
+<link rel="stylesheet" href="style.css">
+</head><body><div class="wrap" id="app"></div>
+<script src="data_base.js"></script><script src="data_n1.js"></script><script src="data_n2.js"></script><script src="data_n3.js"></script><script src="data_n4.js"></script><script src="data_n5.js"></script><script src="data_s.js"></script><script src="calc.js"></script><script src="calc2.js"></script><script src="calc3.js"></script><script src="trap.js"></script><script src="graph.js"></script><script src="formula.js"></script><script src="calc_s.js"></script><script src="data_k.js"></script><script src="fx.js"></script><script src="app.js"></script>
+</body></html>
